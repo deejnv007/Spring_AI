@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: Spring-AI-with-Gemini
+  ai:
+    openai:
+      api-key: ${Spring_AI_With_Grok}
+      base-url: https://api.groq.com/openai
+      chat:
+#        client:
+#          enabled: false
+        options:
+          model: llama-3.3-70b-versatile
+          temperature: 0.7
+          max-tokens: 500
+
+#    openrouter:
+#      api-key: ${Spring_AI_With_OpenRouter}
+#      base-url: https://openrouter.ai/api
+#      model: openai/gpt-4o-mini
+
+logging:
+  level:
+    org.springframework:
+      ai:
+        chat:
+            client:
+              advisor: DEBUG
+
+
+kind: Application
