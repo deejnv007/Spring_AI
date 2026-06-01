@@ -1,17 +1,18 @@
 package com.spring.gemini.service;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
 @Service
-public class MemoryServiceImpl implements MemoryService {
+public class ChatServiceImpl implements ChatService {
 
         private ChatClient chatClient;
 
-        public MemoryServiceImpl(ChatClient chatClient) {
+        public ChatServiceImpl(ChatClient chatClient) {
             this.chatClient = chatClient;
         }
 
@@ -22,17 +23,16 @@ public class MemoryServiceImpl implements MemoryService {
         private Resource systemMessage;
 
         @Override
-        public String chat(String query) {
+        public String chatTemplate(String query,  String userId) {
 
-            var prompt = chatClient
+            return this.chatClient
                     .prompt()
+                    .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
                     .system(system-> system.text(this.systemMessage))
                     .user(user -> user.text(this.userMessage).param("concept", query))
                     .call()
                     .content();
 
-
-            return this.chatClient.prompt(prompt).call().content();
         }
 
         @Override
