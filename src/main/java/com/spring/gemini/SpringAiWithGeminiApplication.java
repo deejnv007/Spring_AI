@@ -7,13 +7,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class SpringAiWithGeminiApplication {
-	@Value("${Spring_AI_With_Grok}")
-	private String apiKey;
-
-	@PostConstruct
-	public void checkKey() {
-		System.out.println("API KEY LOADED: " + apiKey);
-	}
+//	@Value("${Spring_AI_With_Grok}")
+//	private String apiKey;
+//
+//	@PostConstruct
+//	public void checkKey() {
+//		System.out.println("API KEY LOADED: " + apiKey);
+//	}
 
 //	@Value("${Spring_AI_With_OpenRouter}")
 //	private String apiKey2;
