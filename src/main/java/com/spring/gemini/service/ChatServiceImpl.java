@@ -1,20 +1,34 @@
 package com.spring.gemini.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class ChatServiceImpl implements ChatService {
 
-        private ChatClient chatClient;
+        private Logger logger = LoggerFactory.getLogger(this.getClass());
 
-        public ChatServiceImpl(ChatClient chatClient) {
+        private ChatClient chatClient;
+        private VectorStore vectorStore;
+
+        public ChatServiceImpl(ChatClient chatClient, VectorStore vectorStore) {
             this.chatClient = chatClient;
+            this.vectorStore = vectorStore;
         }
+
 
         @Value("classpath:/prompts/user_message.st")
         private Resource userMessage;
@@ -23,13 +37,28 @@ public class ChatServiceImpl implements ChatService {
         private Resource systemMessage;
 
         @Override
-        public String chatTemplate(String query,  String userId) {
+        public String chatTemplate(String query, String userId) {
 
+            //load data from vector database
+            SearchRequest searchRequest = SearchRequest.builder()
+                    .topK(4)
+                    .similarityThreshold(0.8)
+                    .query(query)
+                    .build();
+
+            //similar result user query
+            List<Document> documents = this.vectorStore.similaritySearch(searchRequest);
+            List<String> documentList = documents.stream().map(Document::getText).toList();
+            String contextData = String.join(", ",  documentList);
+
+            logger.info("contextData: {}", contextData);
+
+            //pass in context
             return this.chatClient
                     .prompt()
-                    .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
-                    .system(system-> system.text(this.systemMessage))
-                    .user(user -> user.text(this.userMessage).param("concept", query))
+                    //.advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
+                    .system(system-> system.text(this.systemMessage).param("documents", contextData))
+                    .user(user -> user.text(this.userMessage).param("query", query))
                     .call()
                     .content();
 
@@ -44,5 +73,12 @@ public class ChatServiceImpl implements ChatService {
                     .stream()
                     .content();
         }
+
+    @Override
+    public void saveData(List<String> list) {
+      // List<Document> documentList = list.stream().map(item -> new Document(item)).collect(Collectors.toList());
+       List<Document> documentList = list.stream().map(Document::new).toList();
+       this.vectorStore.add(documentList);
     }
+}
 

@@ -15,8 +15,7 @@ public class ChatController {
     }
 
     @GetMapping("/chat")
-    public ResponseEntity<String> chat(@RequestParam(value="q", required = true) String query,
-                                       @RequestHeader("userId") String userId) {
+    public ResponseEntity<String> chat(@RequestParam(value="q", required = true) String query, @RequestHeader(value="userId") String userId) {
         return ResponseEntity.ok(chatService.chatTemplate(query, userId));
     }
 

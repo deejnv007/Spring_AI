@@ -2,34 +2,50 @@ spring:
   application:
     name: Spring-AI-with-Gemini
   datasource:
-    url: jdbc:mysql://localhost:3306/spring_ai_db
+    #    url: jdbc:mysql://localhost:3306/spring_ai_db
+    #    username: root
+    #    password: Dee@090899
+    #    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mariadb://localhost:3316/SpringAI
     username: root
-    password: Dee@090899
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    password: root1234
+    driver-class-name: org.mariadb.jdbc.Driver
 
   sql:
     init:
       mode: always
+
   ai:
     openai:
-      api-key: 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
-      base-url: https://api.groq.com/openai
+      api-key: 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
+      base-url: https://openrouter.ai/api    # ✅ OpenRouter for BOTH chat and embedding
       chat:
         #        client:
         #          enabled: false
         options:
-          model: llama-3.3-70b-versatile
+          model: meta-llama/llama-3.3-70b-instruct  # ✅ OpenRouter model format
           temperature: 0.6
           max-tokens: 400
-    chat:
-      memory:
-        repository:
-          jdbc:
-            initialize-schema: always
-#    openrouter:
-#      api-key: ${Spring_AI_With_OpenRouter}
-#      base-url: https://openrouter.ai/api
-#      model: openai/gpt-4o-mini
+      embedding:
+        enabled: false                        # ✅ disable auto-config, use custom bean
+
+    #    chat:
+    #      memory:
+    #        repository:
+    #          jdbc:
+    #            initialize-schema: always
+
+    vectorstore:
+      mariadb:
+        initialize-schema: true
+        distance-type: cosine
+        dimensions: 1536                      # ✅ text-embedding-3-small = 1536 dims
+
+# ✅ Custom OpenRouter embedding config
+openrouter:
+  api-key: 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
+  base-url: https://openrouter.ai/api
+  embedding-model: openai/text-embedding-3-small
 
 logging:
   level:
@@ -41,6 +57,5 @@ logging:
         chat:
           client:
             advisor: DEBUG
-
 
 kind: Application
