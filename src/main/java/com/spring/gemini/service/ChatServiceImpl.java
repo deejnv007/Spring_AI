@@ -3,6 +3,7 @@ package com.spring.gemini.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -40,24 +41,30 @@ public class ChatServiceImpl implements ChatService {
         public String chatTemplate(String query, String userId) {
 
             //load data from vector database
-            SearchRequest searchRequest = SearchRequest.builder()
-                    .topK(4)
-                    .similarityThreshold(0.8)
-                    .query(query)
-                    .build();
-
-            //similar result user query
-            List<Document> documents = this.vectorStore.similaritySearch(searchRequest);
-            List<String> documentList = documents.stream().map(Document::getText).toList();
-            String contextData = String.join(", ",  documentList);
-
-            logger.info("contextData: {}", contextData);
+//            SearchRequest searchRequest = SearchRequest.builder()
+//                    .topK(4)
+//                    .similarityThreshold(0.8)
+//                    .query(query)
+//                    .build();
+//
+//            //similar result user query
+//            List<Document> documents = this.vectorStore.similaritySearch(searchRequest);
+//            List<String> documentList = documents.stream().map(Document::getText).toList();
+//            String contextData = String.join(", ",  documentList);
+//
+//            logger.info("contextData: {}", contextData);
 
             //pass in context
             return this.chatClient
                     .prompt()
                     //.advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
-                    .system(system-> system.text(this.systemMessage).param("documents", contextData))
+                    //.system(system-> system.text(this.systemMessage).param("documents", contextData))
+                    //.advisors(new QuestionAnswerAdvisor(vectorStore))
+                    .advisors(QuestionAnswerAdvisor
+                            .builder(vectorStore)
+                            .searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.7)
+                                    .build())
+                            .build())
                     .user(user -> user.text(this.userMessage).param("query", query))
                     .call()
                     .content();
