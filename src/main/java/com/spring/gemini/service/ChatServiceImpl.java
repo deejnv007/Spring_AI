@@ -6,6 +6,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,17 +57,29 @@ public class ChatServiceImpl implements ChatService {
 //
 //            logger.info("contextData: {}", contextData);
 
+            var retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor
+                    .builder()
+                    .documentRetriever(VectorStoreDocumentRetriever
+                            .builder()
+                            .vectorStore(this.vectorStore)
+                            .topK(4)
+                            .similarityThreshold(0.6)
+                    .build())
+                    .queryAugmenter(ContextualQueryAugmenter.builder().allowEmptyContext(true).build())
+                    .build();
+
             //pass in context
             return this.chatClient
                     .prompt()
+                    .advisors(retrievalAugmentationAdvisor)
                     //.advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
                     //.system(system-> system.text(this.systemMessage).param("documents", contextData))
                     //.advisors(new QuestionAnswerAdvisor(vectorStore))
-                    .advisors(QuestionAnswerAdvisor
-                            .builder(vectorStore)
-                            .searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.7)
-                                    .build())
-                            .build())
+//                    .advisors(QuestionAnswerAdvisor
+//                            .builder(vectorStore)
+//                            .searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.7)
+//                                    .build())
+//                            .build())
                     .user(user -> user.text(this.userMessage).param("query", query))
                     .call()
                     .content();
