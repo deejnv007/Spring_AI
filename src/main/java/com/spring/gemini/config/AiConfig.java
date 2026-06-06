@@ -31,33 +31,25 @@ public class AiConfig {
     private static final Logger logger = LoggerFactory.getLogger(AiConfig.class);
 
 //    @Bean
-//    public ChatMemory chatMemory(JdbcChatMemoryRepository jdbcChatMemoryRepository) {
+//    public ChatMemory chatMemory(){
+//        InMemoryChatMemoryRepository inMemoryChatMemoryRepository = new InMemoryChatMemoryRepository();
 //        return MessageWindowChatMemory.builder()
-//                .chatMemoryRepository(jdbcChatMemoryRepository)
-//                .maxMessages(12)
+//                .maxMessages(10)
+//                .chatMemoryRepository(inMemoryChatMemoryRepository)
 //                .build();
 //    }
-
-    @Bean
-    public ChatMemory chatMemory(){
-        InMemoryChatMemoryRepository inMemoryChatMemoryRepository = new InMemoryChatMemoryRepository();
-        return MessageWindowChatMemory.builder()
-                .maxMessages(10)
-                .chatMemoryRepository(inMemoryChatMemoryRepository)
-                .build();
-    }
 
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
         logger.info("ChatMemoryImpl class: {}", chatMemory.getClass().getName());
 
-        MessageChatMemoryAdvisor messageChatMemoryAdvisor = MessageChatMemoryAdvisor
-                .builder(chatMemory)
-                .build();
+//        MessageChatMemoryAdvisor messageChatMemoryAdvisor = MessageChatMemoryAdvisor
+//                .builder(chatMemory)
+//                .build();
 
         return builder
                 .defaultAdvisors(
-                        messageChatMemoryAdvisor,
+                        //messageChatMemoryAdvisor,
                         new SimpleLoggerAdvisor(),
                         new SafeGuardAdvisor(List.of("religion", "politics"))
                 )
@@ -70,24 +62,4 @@ public class AiConfig {
                 .build();
     }
 
-//      return builder
-//                   .defaultAdvisors(new TokenPrintAdvisor(), new SafeGuardAdvisor(List.of("religion", "politics")))
-//                   //.defaultSystem("You are an assistant, answer accordingly.")
-//                   .defaultOptions(OpenAiChatOptions.builder()
-//                           .model("deepseek-r1-distill-8b")
-//                           .temperature(0.3)
-//                           .maxTokens(300)
-//                           .build())
-//                   .build();
-//       }
-
-//      @Bean(name="grokChatClient")
-//      public ChatClient grokChatClient(OpenAiChatModel grokChatModel){
-//         return ChatClient.builder(grokChatModel).build();
-//      }
-//
-//      @Bean(name="openrouterChatClient")
-//      public ChatClient openrouterChatClient(OpenAiChatModel openrouterChatModel){
-//         return ChatClient.builder(openrouterChatModel).build();
-//      }
 }

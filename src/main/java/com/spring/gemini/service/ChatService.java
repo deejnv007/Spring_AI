@@ -5,7 +5,6 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 public interface ChatService {
-    String chatTemplate(String query, String userId);
-    Flux<String> streamChat(String query);
+    String getResponse(String query);
     void saveData(List<String> list);
 }

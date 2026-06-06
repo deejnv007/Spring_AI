@@ -15,12 +15,12 @@ public class ChatController {
     }
 
     @GetMapping("/chat")
-    public ResponseEntity<String> chat(@RequestParam(value="q", required = true) String query, @RequestHeader(value="userId") String userId) {
-        return ResponseEntity.ok(chatService.chatTemplate(query, userId));
+    public ResponseEntity<String> getResponse(@RequestParam(value="q", required = true) String query) {
+        return ResponseEntity.ok(chatService.getResponse(query));
     }
 
-    @GetMapping("/stream-chat")
-    public ResponseEntity<Flux<String>> streamChat(@RequestParam(value="q") String query) {
-        return ResponseEntity.ok(chatService.streamChat(query));
-    }
+//    @GetMapping("/stream-chat")
+//    public ResponseEntity<Flux<String>> streamChat(@RequestParam(value="q") String query) {
+//        return ResponseEntity.ok(chatService.streamChat(query));
+//    }
 }
